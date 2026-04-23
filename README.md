@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Construction Inventory MVP
 
-## Getting Started
+Simple inventory management MVP for a hotel building project in Nepal (building materials only, no interior scope).
 
-First, run the development server:
+## Stack
+
+- Next.js App Router (TypeScript)
+- Tailwind CSS v4
+- Vercel-ready deployment
+- Supabase Postgres (structured inventory data)
+- Cloudinary (bill image storage)
+- API endpoints designed for offline-friendly mobile sync replay
+
+## Current MVP Features
+
+- Responsive dashboard for mobile and laptop
+- Immutable stock ledger model (receipt, issue, consumption, return, adjustment)
+- Low-stock indicators
+- Quick movement form with separate unit + item specification fields
+- Custom material and custom unit input when not available in dropdown lists
+- Bill image capture/upload stored with each transaction
+- Offline queue in browser local storage
+- Idempotent transaction replay endpoint
+- Full transaction explorer page with filters by time, item, and movement type
+- Per-row edit and delete on transactions page
+
+## Why This Hybrid Plan
+
+- Supabase handles relational queries and filtering efficiently
+- Cloudinary handles bill image storage without requiring a separate file bucket provider
+- Prevents bill photo storage from filling the primary database/storage quota early
+
+## Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend Setup (Required)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Copy `.env.example` to `.env.local`
+2. Set Cloudinary keys in `.env.local`: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+3. Optional: configure Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) and run `supabase/schema.sql`
+4. If Supabase is not configured, the app still runs using local in-memory fallback data
 
-## Learn More
+## Validation
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Implemented Routes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- / (dashboard UI)
+- /transactions (all rows with filters)
+- /api/inventory/dashboard (GET)
+- /api/inventory/transactions (POST)
+- /api/inventory/ledger (GET with filters)
+- /api/inventory/upload-bill (POST)
 
-## Deploy on Vercel
+## Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Supabase is used for structured inventory data in `src/lib/inventory/repository.ts`.
+- Cloudinary is used for image uploads via `src/lib/cloudinary/upload.ts`.
+- If Supabase env vars are missing, API routes automatically fall back to local in-memory storage.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Final Setup Checklist
+
+- [ ] Copy `.env.example` to `.env.local`
+- [ ] Add Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`)
+- [ ] Run `npm install`
+- [ ] Run `npm run dev`
+- [ ] (Optional) Add Supabase keys for persistent backend storage
